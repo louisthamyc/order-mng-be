@@ -45,4 +45,17 @@ export class AuthService {
       userId: data.user?.id,
     };
   }
+
+  async profile(id: string) {
+    const { data, error } = await supabase
+      .from("profiles")
+      .select()
+      .eq("id", id)
+      .single();
+    if (error) throw new Error(error.message);
+    if (!data) {
+      throw new Error("Unable to retrieve profile");
+    }
+    return data;
+  }
 }

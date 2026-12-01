@@ -33,3 +33,17 @@ export const signup = async (req: Request, res: Response) => {
     });
   }
 };
+
+export const profile = async (req: Request, res: Response) => {
+  try {
+    const { id } = req.body;
+
+    const result = await authService.profile(id);
+
+    res.status(200).json(result);
+  } catch (error) {
+    res.status(401).json({
+      message: error instanceof Error ? error.message : "Something went wrong",
+    });
+  }
+};
