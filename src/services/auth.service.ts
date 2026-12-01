@@ -32,6 +32,7 @@ export class AuthService {
         data: {
           name: user.name,
           phone_number: user.phone_number,
+          role: user.role,
         },
       },
     });
