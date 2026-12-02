@@ -1,0 +1,18 @@
+import { Router } from "express";
+import {
+  createOrder,
+  getOrders,
+  getOrderStatus,
+  updateOrderStatus,
+} from "../controllers/order.controller";
+import { requireAuth } from "../middlewares/require-auth";
+
+const router = Router();
+
+router.use(requireAuth);
+router.post("/", createOrder);
+router.get("/", getOrders);
+router.get("/:orderId/status", getOrderStatus);
+router.patch("/:orderId/status", updateOrderStatus);
+
+export default router;
