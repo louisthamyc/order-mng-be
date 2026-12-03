@@ -12,7 +12,6 @@ export const ORDER_STATUSES = [
 export type OrderStatus = (typeof ORDER_STATUSES)[number];
 
 export interface CreateOrderInput {
-  client_id: string;
   assignee_id: string;
   order_number: string;
   priority?: string;
@@ -20,6 +19,9 @@ export interface CreateOrderInput {
   currency?: string;
   notes?: string;
   assign_at?: string | null;
+  client_name?: string;
+  client_address?: string;
+  client_phone?: string;
 }
 
 export class OrderService {
@@ -57,7 +59,11 @@ export class OrderService {
     return data;
   }
 
-  async updateOrderStatus(orderId: string, assignorId: string, status: OrderStatus) {
+  async updateOrderStatus(
+    orderId: string,
+    assignorId: string,
+    status: OrderStatus,
+  ) {
     const updates: { status: OrderStatus; completed_at?: string } = { status };
     if (status === "delivered") updates.completed_at = new Date().toISOString();
 

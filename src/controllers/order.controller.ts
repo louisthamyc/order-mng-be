@@ -7,39 +7,58 @@ const isNonEmptyString = (value: unknown): value is string =>
   typeof value === "string" && value.trim().length > 0;
 
 export const createOrder = async (req: Request, res: Response) => {
-  const { client_id, assignee_id, order_number } = req.body ?? {};
-  if (
-    !isNonEmptyString(client_id) ||
-    !isNonEmptyString(assignee_id) ||
-    !isNonEmptyString(order_number)
-  ) {
+  const { assignee_id, order_number } = req.body ?? {};
+  if (!isNonEmptyString(assignee_id) || !isNonEmptyString(order_number)) {
     return res.status(400).json({
-      message: "client_id, assignee_id, and order_number are required",
+      message: "assignee_id, and order_number are required",
     });
   }
 
-  const { priority, total_amount, currency, notes, assign_at } = req.body;
+  const {
+    priority,
+    total_amount,
+    currency,
+    notes,
+    assign_at,
+    client_name,
+    client_address,
+    client_phone,
+  } = req.body;
   if (priority !== undefined && !isNonEmptyString(priority)) {
-    return res.status(400).json({ message: "priority must be a non-empty string" });
+    return res
+      .status(400)
+      .json({ message: "priority must be a non-empty string" });
   }
-  if (total_amount !== undefined &&
-    (typeof total_amount !== "number" || !Number.isFinite(total_amount) || total_amount < 0)) {
-    return res.status(400).json({ message: "total_amount must be a non-negative number" });
+  if (
+    total_amount !== undefined &&
+    (typeof total_amount !== "number" ||
+      !Number.isFinite(total_amount) ||
+      total_amount < 0)
+  ) {
+    return res
+      .status(400)
+      .json({ message: "total_amount must be a non-negative number" });
   }
   if (currency !== undefined && !isNonEmptyString(currency)) {
-    return res.status(400).json({ message: "currency must be a non-empty string" });
+    return res
+      .status(400)
+      .json({ message: "currency must be a non-empty string" });
   }
   if (notes !== undefined && typeof notes !== "string") {
     return res.status(400).json({ message: "notes must be a string" });
   }
-  if (assign_at !== undefined && assign_at !== null &&
-    (typeof assign_at !== "string" || Number.isNaN(Date.parse(assign_at)))) {
-    return res.status(400).json({ message: "assign_at must be a valid date or null" });
+  if (
+    assign_at !== undefined &&
+    assign_at !== null &&
+    (typeof assign_at !== "string" || Number.isNaN(Date.parse(assign_at)))
+  ) {
+    return res
+      .status(400)
+      .json({ message: "assign_at must be a valid date or null" });
   }
 
   try {
     const order = await orderService.createOrder(res.locals.user.id, {
-      client_id,
       assignee_id,
       order_number,
       ...(priority !== undefined && { priority }),
@@ -47,11 +66,15 @@ export const createOrder = async (req: Request, res: Response) => {
       ...(currency !== undefined && { currency }),
       ...(notes !== undefined && { notes }),
       ...(assign_at !== undefined && { assign_at }),
+      ...(client_name !== undefined && { client_name }),
+      ...(client_address !== undefined && { client_address }),
+      ...(client_phone !== undefined && { client_phone }),
     });
     return res.status(201).json(order);
   } catch (error) {
     return res.status(400).json({
-      message: error instanceof Error ? error.message : "Unable to create order",
+      message:
+        error instanceof Error ? error.message : "Unable to create order",
     });
   }
 };
@@ -62,7 +85,8 @@ export const getOrders = async (_req: Request, res: Response) => {
     return res.status(200).json(orders);
   } catch (error) {
     return res.status(500).json({
-      message: error instanceof Error ? error.message : "Unable to retrieve orders",
+      message:
+        error instanceof Error ? error.message : "Unable to retrieve orders",
     });
   }
 };
@@ -74,12 +98,18 @@ export const getOrderStatus = async (req: Request, res: Response) => {
   }
 
   try {
-    const order = await orderService.getOrderStatus(orderId, res.locals.user.id);
+    const order = await orderService.getOrderStatus(
+      orderId,
+      res.locals.user.id,
+    );
     if (!order) return res.status(404).json({ message: "Order not found" });
     return res.status(200).json(order);
   } catch (error) {
     return res.status(500).json({
-      message: error instanceof Error ? error.message : "Unable to retrieve order status",
+      message:
+        error instanceof Error
+          ? error.message
+          : "Unable to retrieve order status",
     });
   }
 };
@@ -90,8 +120,13 @@ export const updateOrderStatus = async (req: Request, res: Response) => {
   if (!isNonEmptyString(orderId)) {
     return res.status(400).json({ message: "orderId is required" });
   }
-  if (typeof status !== "string" || !ORDER_STATUSES.includes(status as (typeof ORDER_STATUSES)[number])) {
-    return res.status(400).json({ message: `status must be one of: ${ORDER_STATUSES.join(", ")}` });
+  if (
+    typeof status !== "string" ||
+    !ORDER_STATUSES.includes(status as (typeof ORDER_STATUSES)[number])
+  ) {
+    return res
+      .status(400)
+      .json({ message: `status must be one of: ${ORDER_STATUSES.join(", ")}` });
   }
 
   try {
@@ -104,7 +139,10 @@ export const updateOrderStatus = async (req: Request, res: Response) => {
     return res.status(200).json(order);
   } catch (error) {
     return res.status(400).json({
-      message: error instanceof Error ? error.message : "Unable to update order status",
+      message:
+        error instanceof Error
+          ? error.message
+          : "Unable to update order status",
     });
   }
 };
