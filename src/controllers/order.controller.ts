@@ -7,10 +7,10 @@ const isNonEmptyString = (value: unknown): value is string =>
   typeof value === "string" && value.trim().length > 0;
 
 export const createOrder = async (req: Request, res: Response) => {
-  const { assignee_id, order_number } = req.body ?? {};
-  if (!isNonEmptyString(assignee_id) || !isNonEmptyString(order_number)) {
+  const { assignee_id } = req.body ?? {};
+  if (!isNonEmptyString(assignee_id)) {
     return res.status(400).json({
-      message: "assignee_id, and order_number are required",
+      message: "assignee_id are required",
     });
   }
 
@@ -60,7 +60,6 @@ export const createOrder = async (req: Request, res: Response) => {
   try {
     const order = await orderService.createOrder(res.locals.user.id, {
       assignee_id,
-      order_number,
       ...(priority !== undefined && { priority }),
       ...(total_amount !== undefined && { total_amount }),
       ...(currency !== undefined && { currency }),

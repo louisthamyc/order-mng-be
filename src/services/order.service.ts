@@ -13,7 +13,6 @@ export type OrderStatus = (typeof ORDER_STATUSES)[number];
 
 export interface CreateOrderInput {
   assignee_id: string;
-  order_number: string;
   priority?: string;
   total_amount?: number;
   currency?: string;
