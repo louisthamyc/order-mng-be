@@ -53,6 +53,8 @@ export class AuthService {
       .select()
       .eq("id", id)
       .single();
+    // PGRST116: .single() matched 0 rows or more than 1 row
+    if (error?.code === "PGRST116") throw new Error("Profile not found");
     if (error) throw new Error(error.message);
     if (!data) {
       throw new Error("Unable to retrieve profile");
