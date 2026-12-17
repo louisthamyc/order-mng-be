@@ -28,7 +28,7 @@ Layered: `routes/` → `controllers/` → `services/` → Supabase.
 
 ### Issue tracker
 
-Issues live in GitHub Issues for `louisthamyc/logistic-app-be` (via the `gh` CLI). See `docs/agents/issue-tracker.md`.
+Issues live in GitHub Issues for `louisthamyc/order-mng-be` (via the `gh` CLI). See `docs/agents/issue-tracker.md`.
 
 ### Triage labels
 
