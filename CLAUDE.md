@@ -23,3 +23,17 @@ Layered: `routes/` → `controllers/` → `services/` → Supabase.
 - TypeScript `strict`, CommonJS output (`module: Node16`). Source lives in `src/`, output in `dist/` (never edit `dist/`).
 - Snake_case for DB fields and request payload keys (e.g. `assignee_id`, `client_name`).
 - Commit messages follow conventional style (`feat: ...`).
+
+## Agent skills
+
+### Issue tracker
+
+Issues live in GitHub Issues for `louisthamyc/logistic-app-be` (via the `gh` CLI). See `docs/agents/issue-tracker.md`.
+
+### Triage labels
+
+Default vocabulary: `needs-triage`, `needs-info`, `ready-for-agent`, `ready-for-human`, `wontfix`. See `docs/agents/triage-labels.md`.
+
+### Domain docs
+
+Single-context: one `GLOSSARY.md` + `docs/adr/` at the repo root. See `docs/agents/domain.md`.
