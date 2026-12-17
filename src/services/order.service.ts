@@ -11,6 +11,13 @@ export const ORDER_STATUSES = [
 
 export type OrderStatus = (typeof ORDER_STATUSES)[number];
 
+// Statuses a worker (assignee) may set on an order assigned to them.
+export const WORKER_ORDER_STATUSES = [
+  "picked_up",
+  "in_transit",
+  "delivered",
+] as const;
+
 export interface CreateOrderInput {
   assignee_id: string;
   priority?: string;
@@ -41,6 +48,38 @@ export class OrderService {
       .select()
       .eq("assignor_id", assignorId)
       .order("created_at", { ascending: false });
+
+    if (error) throw new Error(error.message);
+    return data;
+  }
+
+  async getOrdersByAssignee(assigneeId: string) {
+    const { data, error } = await supabase
+      .from("orders")
+      .select()
+      .eq("assignee_id", assigneeId)
+      .order("created_at", { ascending: false });
+
+    if (error) throw new Error(error.message);
+    return data;
+  }
+
+  // Only the status (and completed_at on delivery) is ever written here.
+  async updateAssignedOrderStatus(
+    orderId: string,
+    assigneeId: string,
+    status: OrderStatus,
+  ) {
+    const updates: { status: OrderStatus; completed_at?: string } = { status };
+    if (status === "delivered") updates.completed_at = new Date().toISOString();
+
+    const { data, error } = await supabase
+      .from("orders")
+      .update(updates)
+      .eq("order_id", orderId)
+      .eq("assignee_id", assigneeId)
+      .select()
+      .maybeSingle();
 
     if (error) throw new Error(error.message);
     return data;

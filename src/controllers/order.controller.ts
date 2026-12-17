@@ -1,5 +1,9 @@
 import { Request, Response } from "express";
-import { ORDER_STATUSES, OrderService } from "../services/order.service";
+import {
+  ORDER_STATUSES,
+  OrderService,
+  WORKER_ORDER_STATUSES,
+} from "../services/order.service";
 
 const orderService = new OrderService();
 
@@ -86,6 +90,66 @@ export const getOrders = async (_req: Request, res: Response) => {
     return res.status(500).json({
       message:
         error instanceof Error ? error.message : "Unable to retrieve orders",
+    });
+  }
+};
+
+export const getAssignedOrders = async (_req: Request, res: Response) => {
+  try {
+    const orders = await orderService.getOrdersByAssignee(res.locals.user.id);
+    return res.status(200).json(orders);
+  } catch (error) {
+    return res.status(500).json({
+      message:
+        error instanceof Error
+          ? error.message
+          : "Unable to retrieve assigned orders",
+    });
+  }
+};
+
+export const updateAssignedOrderStatus = async (
+  req: Request,
+  res: Response,
+) => {
+  const { orderId } = req.params;
+  const body = req.body ?? {};
+  if (!isNonEmptyString(orderId)) {
+    return res.status(400).json({ message: "orderId is required" });
+  }
+  // Workers may change the status only; reject any other field.
+  const extraKeys = Object.keys(body).filter((key) => key !== "status");
+  if (extraKeys.length > 0) {
+    return res.status(400).json({
+      message: `Only status can be updated. Unexpected field(s): ${extraKeys.join(", ")}`,
+    });
+  }
+  const { status } = body;
+  if (
+    typeof status !== "string" ||
+    !WORKER_ORDER_STATUSES.includes(
+      status as (typeof WORKER_ORDER_STATUSES)[number],
+    )
+  ) {
+    return res.status(400).json({
+      message: `status must be one of: ${WORKER_ORDER_STATUSES.join(", ")}`,
+    });
+  }
+
+  try {
+    const order = await orderService.updateAssignedOrderStatus(
+      orderId,
+      res.locals.user.id,
+      status as (typeof ORDER_STATUSES)[number],
+    );
+    if (!order) return res.status(404).json({ message: "Order not found" });
+    return res.status(200).json(order);
+  } catch (error) {
+    return res.status(400).json({
+      message:
+        error instanceof Error
+          ? error.message
+          : "Unable to update order status",
     });
   }
 };
